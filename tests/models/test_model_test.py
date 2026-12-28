@@ -10,7 +10,7 @@ from collections.abc import Callable, Iterator
 from datetime import UTC, date, datetime, time, timedelta
 from decimal import Decimal
 from enum import Enum
-from ipaddress import IPv4Address, IPv6Address
+from ipaddress import IPv4Address, IPv4Interface, IPv4Network, IPv6Address, IPv6Interface, IPv6Network
 from typing import Annotated, Any, Literal
 from uuid import UUID
 
@@ -25,6 +25,10 @@ from pydantic import (
     Discriminator,
     EmailStr,
     Field,
+    IPvAnyAddress,
+    IPvAnyInterface,
+    IPvAnyNetwork,
+    NameEmail,
     SecretStr,
     Tag,
     TypeAdapter,
@@ -1785,6 +1789,14 @@ TEST_MODEL_TYPES: dict[str, TypeForm[object]] = {
     'timedelta': timedelta,
     'ipv4': IPv4Address,
     'ipv6': IPv6Address,
+    'ip_any': IPvAnyAddress,
+    'ip_any_interface': IPvAnyInterface,
+    'ip_any_network': IPvAnyNetwork,
+    'ipv4_interface': IPv4Interface,
+    'ipv4_network': IPv4Network,
+    'ipv6_interface': IPv6Interface,
+    'ipv6_network': IPv6Network,
+    'name_email': NameEmail,
     'bytes': bytes,
     'secret': SecretStr,
     'dict_min_length': Annotated[dict[str, int], Field(min_length=2)],

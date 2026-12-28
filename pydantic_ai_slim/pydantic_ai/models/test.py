@@ -546,6 +546,15 @@ class _JsonSchemaTestData:
         'uuid': lambda seed: str(UUID(int=seed % (1 << 128))),
         'ipv4': lambda seed: f'192.0.2.{seed % 256}',
         'ipv6': lambda seed: f'2001:db8::{seed % 65536:x}',
+        # The formats of Pydantic's own network types: `IPvAnyAddress`, `IPv4Network`, `NameEmail` and so on.
+        'ipvanyaddress': lambda seed: f'192.0.2.{seed % 256}',
+        'ipvanyinterface': lambda seed: f'192.0.2.{seed % 256}/24',
+        'ipvanynetwork': lambda seed: f'192.0.2.{seed % 256}/32',
+        'ipv4interface': lambda seed: f'192.0.2.{seed % 256}/24',
+        'ipv4network': lambda seed: f'192.0.2.{seed % 256}/32',
+        'ipv6interface': lambda seed: f'2001:db8::{seed % 65536:x}/64',
+        'ipv6network': lambda seed: f'2001:db8::{seed % 65536:x}/128',
+        'name-email': lambda seed: f'User {seed} <user{seed}@example.com>',
     }
     """A value for each string `format` the generator knows, by seed; any other `format` gets an ordinary string."""
 
