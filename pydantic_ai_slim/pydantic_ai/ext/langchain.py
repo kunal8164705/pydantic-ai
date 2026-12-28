@@ -25,6 +25,8 @@ class LangChainTool(Protocol):
 
     def run(self, *args: Any, **kwargs: Any) -> str: ...
 
+    async def arun(self, *args: Any, **kwargs: Any) -> str: ...
+
 
 __all__ = ('tool_from_langchain', 'LangChainToolset')
 
@@ -56,8 +58,18 @@ def tool_from_langchain(langchain_tool: LangChainTool) -> Tool:
         kwargs = defaults | kwargs
         return langchain_tool.run(kwargs)
 
+    async def async_proxy(*args: Any, **kwargs: Any) -> str:
+        assert not args, 'This should always be called with kwargs'
+        kwargs = defaults | kwargs
+        return await langchain_tool.arun(kwargs)
+
+    # A tool built from a coroutine alone (e.g. `@tool` on an `async def`) raises `NotImplementedError` from `run`.
+    async_only = (
+        getattr(langchain_tool, 'func', None) is None and getattr(langchain_tool, 'coroutine', None) is not None
+    )
+
     return Tool.from_schema(
-        function=proxy,
+        function=async_proxy if async_only else proxy,
         name=function_name,
         description=function_description,
         json_schema=schema,

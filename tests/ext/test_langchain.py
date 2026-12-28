@@ -37,6 +37,9 @@ class SimulatedLangChainTool:
             tool_input = dict(sorted(tool_input.items()))
         return f'I was called with {tool_input}'
 
+    async def arun(self, tool_input: str | dict[str, Any], **kwargs: Any) -> Any:
+        return self.run(tool_input, **kwargs)
+
     def get_input_jsonschema(self) -> JsonSchemaValue:
         if self.additional_properties_missing:
             return {
@@ -48,6 +51,22 @@ class SimulatedLangChainTool:
             'properties': self.args,
             'additionalProperties': False,
         }
+
+
+@dataclass
+class SimulatedAsyncOnlyLangChainTool(SimulatedLangChainTool):
+    """Like a LangChain `StructuredTool` made from a coroutine alone, e.g. `@tool` on an `async def`."""
+
+    func: None = None
+
+    async def coroutine(self, **kwargs: Any) -> Any:  # pragma: no cover
+        raise NotImplementedError
+
+    def run(self, tool_input: str | dict[str, Any], *args: Any, **kwargs: Any) -> Any:
+        raise NotImplementedError('StructuredTool does not support sync invocation.')
+
+    async def arun(self, tool_input: str | dict[str, Any], **kwargs: Any) -> Any:
+        return f'I was awaited with {dict(sorted(tool_input.items())) if isinstance(tool_input, dict) else tool_input}'
 
 
 langchain_tool = SimulatedLangChainTool(
@@ -252,3 +271,28 @@ def test_simulated_tool_string_input():
     )
     result = tool.run('this string argument')
     assert result == snapshot('I was called with this string argument')
+
+
+def test_langchain_async_only_tool():
+    langchain_tool = SimulatedAsyncOnlyLangChainTool(
+        name='file_search',
+        description='Recursively search for files in a subdirectory that match the regex pattern',
+        args={
+            'dir_path': {
+                'default': '.',
+                'description': 'Subdirectory to search in.',
+                'title': 'Dir Path',
+                'type': 'string',
+            },
+            'pattern': {
+                'description': 'Unix shell regex, where * matches everything.',
+                'title': 'Pattern',
+                'type': 'string',
+            },
+        },
+    )
+    pydantic_tool = tool_from_langchain(langchain_tool)
+
+    agent = Agent('test', tools=[pydantic_tool], retries={'tools': 7, 'output': 7})
+    result = agent.run_sync('foobar')
+    assert result.output == snapshot("{\"file_search\":\"I was awaited with {'dir_path': '.', 'pattern': 'a'}\"}")
